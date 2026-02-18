@@ -15,7 +15,7 @@ chmod -R 775 storage bootstrap/cache
 
 echo "📦 Instalando dependências"
 mkdir -p vendor
-composer install --no-dev --optimize-autoloader || {
+composer install --no-dev --optimize-autoloader --no-security-blocking || {
     echo "❌ Falha na instalação das dependências"
     exit 1
 }

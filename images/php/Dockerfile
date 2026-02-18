@@ -9,21 +9,17 @@ RUN apk add --no-cache \
     zip \
     unzip \
     linux-headers \
-    # supervisor \
     autoconf \
     g++ \
     make \
-    libpq-dev \
-    # postgresql-dev \
-    # postgresql-libs \
+    openssl-dev \
     && pecl install xdebug \
     && docker-php-ext-enable xdebug \
     && echo "xdebug.mode=coverage,develop" >> /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini \
-    && docker-php-ext-install pdo_pgsql \
-    && docker-php-ext-enable pdo_pgsql \
+    && pecl install mongodb \
+    && docker-php-ext-enable mongodb \
     && docker-php-ext-install sockets \
     && docker-php-ext-enable sockets \
-    # && apk del autoconf g++ make linux-headers postgresql-dev \
     && rm -rf /var/lib/apk/lists/* \
     && rm -rf /var/cache/apk/*
 
