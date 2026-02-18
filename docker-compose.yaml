@@ -1,0 +1,62 @@
+services:
+    nginx_ms_pag:
+        image: nginx
+        container_name: pag-ms-nginx-container
+        ports:
+            - 8083:80
+        # networks:
+        #     - soat-net
+        hostname: pag-ms-nginx-hostname
+        restart: on-failure:3
+        volumes:
+            - ./containers/nginx/nginx.conf:/etc/nginx/nginx.conf
+            - ./application:/var/www/html
+        depends_on:
+            ms_pag:
+                condition: service_started
+
+    ms_pag:
+        container_name: pag-ms-container
+        hostname: pag-ms-hostname
+        build:
+            context: .
+            dockerfile: ./images/php/Dockerfile
+        volumes:
+            - ./application:/var/www/html
+        restart: on-failure:3
+        expose:
+            - 9000
+        # networks:
+        #     - soat-net
+        depends_on:
+            mongodb_ms_pag:
+                condition: service_healthy
+        extra_hosts:
+            - "host.docker.internal:host-gateway"
+
+    mongodb_ms_pag:
+        image: mongo:7
+        container_name: pag-ms-mongo-container
+        restart: always
+        ports:
+            - 27017:27017
+        environment:
+            MONGO_INITDB_DATABASE: pag_ms
+        volumes:
+            - mongodata:/data/db
+        # networks:
+        #     - soat-net
+        healthcheck:
+            test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+            interval: 5s
+            timeout: 3s
+            retries: 5
+            start_period: 10s
+
+volumes:
+    mongodata:
+
+networks:
+    default:
+        external: true
+        name: soat-net
